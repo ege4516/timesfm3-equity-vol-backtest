@@ -1,0 +1,4 @@
+# LF everywhere, so files are byte-identical on every platform.
+* text=auto eol=lf
+# The frozen pre-registration: never convert, so its published SHA-256 always verifies.
+docs/vol_experiment_plan.md -text

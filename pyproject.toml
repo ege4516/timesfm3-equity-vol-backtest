@@ -1,0 +1,51 @@
+[project]
+name = "timesfm-backtest"
+version = "0.1.0"
+description = "TimesFM 3.0 multivariate return/volatility forecasting with a walk-forward backtest on US equities"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "timesfm[torch]>=3.0.2",
+    # Listed directly so the CUDA wheel source below applies to it.
+    "torch>=2.4",
+    "yfinance>=1.0",
+    "pandas>=2.2",
+    "numpy>=1.26.4",
+    "scipy>=1.13",
+    "matplotlib>=3.8",
+    "huggingface_hub>=0.28",
+]
+
+[project.optional-dependencies]
+mlx = [
+    "timesfm[mlx]>=3.0.2 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+# Wheel-only CUDA indexes break a fully universal lock; resolve only for these.
+environments = [
+    "sys_platform == 'win32'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+# PyPI's Windows torch wheels are CPU-only, so take torch from the CUDA index.
+# Driver 610.91 supports CUDA 13; fall back to cu126 if cu130 gives trouble.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["slow: downloads and runs the real TimesFM 3.0 model"]
+addopts = "-m 'not slow'"
